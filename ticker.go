@@ -8,11 +8,15 @@ import (
 func runDaemon(cfg Config) {
 	ticker := time.NewTicker(time.Second)
 	cmdChan := make(chan string)
+	state := initialState(cfg)
 
 	for {
 		select {
 		case <-ticker.C:
-			fmt.Println("tick")
+			if !state.Pause {
+				state.Remaining -= time.Second
+			}
+			fmt.Println(renderOutput(state, cfg))
 		case cmd := <-cmdChan:
 			fmt.Printf("cmd: %v\n", cmd)
 		}

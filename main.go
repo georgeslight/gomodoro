@@ -17,7 +17,6 @@ type Config struct {
 
 func main() {
 	cfg := parseFlags()
-	fmt.Println(cfg)
 	if len(flag.Args()) == 0 {
 		runDaemon(cfg)
 	} else {
