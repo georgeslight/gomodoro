@@ -21,9 +21,9 @@ func main() {
 }
 
 func parseFlags() Config {
-	work := flag.Duration("work", 25*time.Minute, "work minutes")
-	brk := flag.Duration("break", 5*time.Minute, "break minutes")
-	longBrk := flag.Duration("long-break", 15*time.Minute, "long break minutes")
+	work := flag.Int("work", 25, "work minutes")
+	brk := flag.Int("break", 5, "break minutes")
+	longBrk := flag.Int("long-break", 15, "long break minutes")
 	rounds := flag.Int("rounds", 4, "pomodoro rounds to do")
 	barLength := flag.Int("bar-length", 10, "defines the length of the status bar")
 	persist := flag.Bool("persist", false, "persist state across restarts")
@@ -31,9 +31,9 @@ func parseFlags() Config {
 	flag.Parse()
 
 	return Config{
-		WorkDur:      *work,
-		BreakDur:     *brk,
-		LongBreakDur: *longBrk,
+		WorkDur:      time.Duration(*work) * time.Minute,
+		BreakDur:     time.Duration(*brk) * time.Minute,
+		LongBreakDur: time.Duration(*longBrk) * time.Minute,
 		Rounds:       *rounds,
 		BarLength:    *barLength,
 		Persist:      *persist,
