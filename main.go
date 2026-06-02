@@ -18,6 +18,11 @@ type Config struct {
 func main() {
 	cfg := parseFlags()
 	fmt.Println(cfg)
+	if len(flag.Args()) == 0 {
+		runDaemon(cfg)
+	} else {
+		fmt.Printf("client mode: %v\n", flag.Args()[0])
+	}
 }
 
 func parseFlags() Config {
