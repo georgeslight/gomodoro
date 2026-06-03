@@ -10,6 +10,8 @@ func runDaemon(cfg Config) {
 	cmdChan := make(chan string)
 	state := initialState(cfg)
 
+	go ipcServer(cmdChan) // background goroutine. feeds socket command into main loop
+
 	for {
 		select {
 		case <-ticker.C:
