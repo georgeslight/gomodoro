@@ -2,7 +2,6 @@ package main
 
 import (
 	"flag"
-	"fmt"
 	"time"
 )
 
@@ -20,7 +19,7 @@ func main() {
 	if len(flag.Args()) == 0 {
 		runDaemon(cfg)
 	} else {
-		fmt.Printf("client mode: %v\n", flag.Args()[0])
+		runClient(flag.Args()[0])
 	}
 }
 

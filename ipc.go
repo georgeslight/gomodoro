@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"fmt"
 	"net"
 	"os"
 	"strings"
@@ -19,4 +20,16 @@ func ipcServer(cmdChan chan string) {
 		message, _ := reader.ReadString('\n')
 		cmdChan <- strings.TrimSpace(message) // strip newline, send to loop
 	}
+}
+
+func runClient(cmd string) {
+	// connect to daemon's socket, fails if daemon not running
+	conn, err := net.Dial("unix", "/tmp/gomodoro.sock")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error: daemon not running")
+		os.Exit(1)
+	}
+	// send command, \n required, server reads until newline
+	conn.Write([]byte(cmd + "\n"))
+	conn.Close()
 }
