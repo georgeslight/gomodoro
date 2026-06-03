@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"time"
+
+	"codeberg.org/ligeros/gomodoro/enums"
 )
 
 func runDaemon(cfg Config) {
@@ -18,9 +20,20 @@ func runDaemon(cfg Config) {
 			if !state.Pause {
 				state.Remaining -= time.Second
 			}
+			if state.Remaining <= 0 {
+				advancePhase(&state, cfg) // transition to next phase
+			}
 			fmt.Println(renderOutput(state, cfg))
 		case cmd := <-cmdChan:
-			fmt.Printf("cmd: %v\n", cmd)
+			switch enums.Command(cmd) {
+			case enums.CmdToggle:
+				state.Pause = !state.Pause
+			case enums.CmdReset:
+				state.Remaining = state.Total
+				state.Pause = true
+			case enums.CmdSkip:
+				advancePhase(&state, cfg)
+			}
 		}
 	}
 }
