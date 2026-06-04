@@ -10,7 +10,18 @@ import (
 func runDaemon(cfg Config) {
 	ticker := time.NewTicker(time.Second)
 	cmdChan := make(chan string)
-	state := initialState(cfg)
+
+	var state State
+	if cfg.Persist {
+		loaded, err := loadState()
+		if err != nil {
+			state = initialState(cfg)
+		} else {
+			state = loaded
+		}
+	} else {
+		state = initialState(cfg)
+	}
 
 	go ipcServer(cmdChan) // background goroutine. feeds socket command into main loop
 
@@ -24,6 +35,9 @@ func runDaemon(cfg Config) {
 				advancePhase(&state, cfg) // transition to next phase
 			}
 			fmt.Println(renderOutput(state, cfg))
+			if cfg.Persist {
+				saveState(state)
+			}
 		case cmd := <-cmdChan:
 			switch enums.Command(cmd) {
 			case enums.CmdToggle:
