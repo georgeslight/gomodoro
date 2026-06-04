@@ -25,10 +25,19 @@ func renderOutput(state State, cfg Config) string {
 
 	out := Output{
 		Text:    fmt.Sprintf("󰔟 %s %s", timeStr, bar),
-		Tooltip: "Work",
+		Tooltip: renderTooltip(state, cfg),
 		Class:   string(state.Phase),
 		Alt:     string(state.Phase),
 	}
 	bytes, _ := json.Marshal(out)
 	return string(bytes)
+}
+
+func renderTooltip(state State, cfg Config) string {
+	paused := ""
+	if state.Pause {
+		paused = "\n⏸ paused"
+	}
+
+	return fmt.Sprintf("%s · round %d/%d\n%d pomodoros completed%s", state.Phase, state.Round, cfg.Rounds, state.Completed, paused)
 }
