@@ -28,7 +28,7 @@ func parseFlags() Config {
 	brk := flag.Int("break", 5, "break minutes")
 	longBrk := flag.Int("long-break", 15, "long break minutes")
 	rounds := flag.Int("rounds", 4, "pomodoro rounds to do")
-	barLength := flag.Int("bar-length", 10, "defines the length of the status bar")
+	barLength := flag.Int("bar-length", 25, "defines the length of the status bar")
 	persist := flag.Bool("persist", false, "persist state across restarts")
 
 	flag.Parse()
