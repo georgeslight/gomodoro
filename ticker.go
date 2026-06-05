@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"time"
 
 	"codeberg.org/ligeros/gomodoro/enums"
@@ -47,6 +48,8 @@ func runDaemon(cfg Config) {
 				state.Pause = true
 			case enums.CmdSkip:
 				advancePhase(&state, cfg)
+			case enums.CmdStop:
+				os.Exit(0)
 			}
 		}
 	}
