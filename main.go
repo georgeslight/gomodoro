@@ -2,7 +2,6 @@ package main
 
 import (
 	"flag"
-	"strings"
 	"time"
 )
 
@@ -20,7 +19,7 @@ func main() {
 	if len(flag.Args()) == 0 {
 		runDaemon(cfg)
 	} else {
-		runClient(strings.Join(flag.Args(), " "))
+		runClient(flag.Args()[0])
 	}
 }
 
