@@ -23,11 +23,16 @@ func renderOutput(state State, cfg Config) string {
 	secs := int(state.Remaining.Seconds()) % 60
 	timeStr := fmt.Sprintf("%02d:%02d", mins, secs)
 
+	class := string(state.Phase)
+	if state.Pause {
+		class = "paused"
+	}
+
 	out := Output{
 		Text:    fmt.Sprintf("󰔟 %s %s", timeStr, bar),
 		Tooltip: renderTooltip(state, cfg),
-		Class:   string(state.Phase),
-		Alt:     string(state.Phase),
+		Class:   class,
+		Alt:     class,
 	}
 	bytes, _ := json.Marshal(out)
 	return string(bytes)
