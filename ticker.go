@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"codeberg.org/ligeros/gomodoro/enums"
@@ -40,16 +42,35 @@ func runDaemon(cfg Config) {
 				saveState(state)
 			}
 		case cmd := <-cmdChan:
-			switch enums.Command(cmd) {
+			parts := strings.Fields(cmd)
+			if len(parts) == 0 {
+				continue
+			}
+			arg := func() int {
+				if len(parts) < 2 {
+					return 0
+				}
+				n, _ := strconv.Atoi(parts[1])
+				return n
+			}
+			switch enums.Command(parts[0]) {
 			case enums.CmdToggle:
 				state.Pause = !state.Pause
 			case enums.CmdReset:
-				state.Remaining = state.Total
-				state.Pause = true
+				state = initialState(cfg)
 			case enums.CmdSkip:
 				advancePhase(&state, cfg)
 			case enums.CmdStop:
 				os.Exit(0)
+			case enums.CmdSetWork:
+				cfg.WorkDur = time.Duration(arg()) * time.Minute
+				state = initialState(cfg)
+			case enums.CmdSetBreak:
+				cfg.BreakDur = time.Duration(arg()) * time.Minute
+			case enums.CmdSetLongBreak:
+				cfg.LongBreakDur = time.Duration(arg()) * time.Minute
+			case enums.CmdSetRounds:
+				cfg.Rounds = arg()
 			}
 		}
 	}
