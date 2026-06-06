@@ -8,7 +8,12 @@ import (
 	"strings"
 )
 
-func ipcServer(cmdChan chan string) {
+type IPCMessage struct {
+	Cmd  string
+	Conn net.Conn
+}
+
+func ipcServer(cmdChan chan IPCMessage) {
 	os.Remove("/tmp/gomodoro.sock")                         // clean up leftover socket from last run
 	listener, _ := net.Listen("unix", "/tmp/gomodoro.sock") // create the socket and start listening on it
 
@@ -18,7 +23,10 @@ func ipcServer(cmdChan chan string) {
 		// read
 		reader := bufio.NewReader(conn)
 		message, _ := reader.ReadString('\n')
-		cmdChan <- strings.TrimSpace(message) // strip newline, send to loop
+		cmdChan <- IPCMessage{
+			Cmd:  strings.TrimSpace(message), // strip newline, send to loop
+			Conn: conn,
+		}
 	}
 }
 

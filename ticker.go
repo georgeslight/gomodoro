@@ -10,7 +10,7 @@ import (
 
 func runDaemon(cfg Config) {
 	ticker := time.NewTicker(time.Second)
-	cmdChan := make(chan string)
+	cmdChan := make(chan IPCMessage)
 
 	var state State
 	if cfg.Persist {
@@ -40,16 +40,19 @@ func runDaemon(cfg Config) {
 				saveState(state)
 			}
 		case cmd := <-cmdChan:
-			switch enums.Command(cmd) {
+			switch enums.Command(cmd.Cmd) {
 			case enums.CmdToggle:
 				state.Pause = !state.Pause
 			case enums.CmdReset:
 				state = initialState(cfg)
 			case enums.CmdSkip:
 				advancePhase(&state, cfg)
+			case enums.CmdStatus:
+				fmt.Fprintf(cmd.Conn, renderOutput(state, cfg)+"\n")
 			case enums.CmdStop:
 				os.Exit(0)
 			}
+			cmd.Conn.Close() // close after handling (status will close after writing)
 		}
 	}
 }
