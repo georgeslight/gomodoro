@@ -47,7 +47,7 @@ func runDaemon(cfg Config) {
 				saveState(state)
 			}
 		case cmd := <-cmdChan:
-			switch enums.Command(cmd.Cmd) {
+			switch enums.Command(strings.Fields(cmd.Cmd)[0]) {
 			case enums.CmdToggle:
 				state.Pause = !state.Pause
 			case enums.CmdReset:
