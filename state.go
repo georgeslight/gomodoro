@@ -20,7 +20,7 @@ func initialState(cfg Config) State {
 		Phase:     enums.PhaseWork,
 		Remaining: cfg.WorkDur,
 		Total:     cfg.WorkDur,
-		Round:     2,
+		Round:     1,
 		Completed: 0,
 		Pause:     true,
 	}
