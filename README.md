@@ -3,18 +3,24 @@
 Pomodoro timer daemon for [Waybar](https://github.com/Alexays/Waybar). Outputs
 JSON to stdout. Controlled via IPC commands.
 
+## Terminology
+
+- **Round** — one work session within a gomodoro
+- **Gomodoro** — full cycle of N rounds + long break
+
 ## Features
 
 - JSON output compatible with Waybar `custom/` modules
 - Built-in progress bar
-- Configurable work/break/long-break durations and rounds
+- Configurable work/break/long-break durations, rounds per gomodoro
 - Unix socket IPC — control from anywhere (keybinds, scripts, wmmenu)
 - Persistent state across restarts
+- Relay mode — second invocation forwards Waybar output from running daemon
 
 ## Installation
 
 ```bash
-go install github.com/ligeros/gomodoro@latest
+go install codeberg.org/ligeros/gomodoro@latest
 ```
 
 Or with Nix:
@@ -31,27 +37,35 @@ pkgs.callPackage ./gomodoro.nix { }
 gomodoro [flags]
 ```
 
-| Flag          | Default | Description                     |
-| ------------- | ------- | ------------------------------- |
-| `-work`       | `25`    | Work duration in minutes        |
-| `-break`      | `5`     | Short break duration in minutes |
-| `-long-break` | `15`    | Long break duration in minutes  |
-| `-rounds`     | `4`     | Work rounds before long break   |
-| `-bar-length` | `10`    | Progress bar character count    |
-| `-persist`    | `false` | Persist state across restarts   |
+| Flag            | Default | Description                                       |
+| --------------- | ------- | ------------------------------------------------- |
+| `-work`         | `50`    | Work duration in minutes                          |
+| `-break`        | `10`    | Short break duration in minutes                   |
+| `-long-break`   | `30`    | Long break duration in minutes                    |
+| `-rounds`       | `2`     | Rounds per gomodoro (triggers long break when complete) |
+| `-bar-length`   | `25`    | Progress bar character count                      |
+| `-persist`      | `false` | Persist state across restarts                     |
 
 ### IPC commands
 
 ```bash
-gomodoro toggle       # start or pause
-gomodoro start        # start timer
-gomodoro stop         # pause timer
-gomodoro reset        # reset current interval
-gomodoro skip         # skip to next interval
-gomodoro set-work 50  # change work duration (takes effect next cycle)
-gomodoro set-break 10 # change break duration (takes effect next cycle)
-gomodoro status       # print current state as JSON and exit
+gomodoro toggle              # start or pause
+gomodoro start               # start timer
+gomodoro stop                # pause and reset
+gomodoro reset               # reset to initial state
+gomodoro skip                # skip to next phase
+gomodoro set-work 50         # change work duration (minutes)
+gomodoro set-break 10        # change break duration (minutes)
+gomodoro set-long-break 30   # change long break duration (minutes)
+gomodoro set-rounds 4        # change rounds per gomodoro
+gomodoro status              # print current state as JSON and exit
 ```
+
+### Relay mode
+
+If a daemon is already running, a second `gomodoro` invocation (no subcommand)
+becomes a relay — it polls the daemon via `status` and forwards output to stdout.
+Useful for multiple Waybar instances or testing.
 
 ## Waybar integration
 
@@ -70,7 +84,7 @@ gomodoro status       # print current state as JSON and exit
 ## Output format
 
 ```json
-{"text": "󰔟 24:32 ██░░░░░░░░", "tooltip": "Work · round 1/4\n3 pomodoros completed", "class": "work", "alt": "work"}
+{"text": "󰔟 24:32 ██░░░░░░░░", "tooltip": "Work · round 1/4\n2 gomodoros completed", "class": "work", "alt": "work"}
 {"text": " 04:59 ░░░░░░░░░░", "tooltip": "Short break", "class": "break", "alt": "break"}
 {"text": "󰔟 00:00 ██████████", "tooltip": "Paused", "class": "paused", "alt": "paused"}
 ```
@@ -85,6 +99,9 @@ CSS classes: `work`, `break`, `long-break`, `paused`
 }
 #custom-gomodoro.break {
   color: #a6d189;
+}
+#custom-gomodoro.long-break {
+  color: #81c8be;
 }
 #custom-gomodoro.paused {
   color: #737994;
