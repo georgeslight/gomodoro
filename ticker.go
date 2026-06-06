@@ -2,7 +2,8 @@ package main
 
 import (
 	"fmt"
-	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"codeberg.org/ligeros/gomodoro/enums"
@@ -56,7 +57,26 @@ func runDaemon(cfg Config) {
 			case enums.CmdStatus:
 				fmt.Fprintf(cmd.Conn, renderOutput(state, cfg)+"\n")
 			case enums.CmdStop:
-				os.Exit(0)
+				state.Pause = true
+				state = initialState(cfg)
+			case enums.CmdStart:
+				state.Pause = false
+			case enums.CmdSetWork:
+				if n, err := strconv.Atoi(strings.Fields(cmd.Cmd)[1]); err == nil {
+					cfg.WorkDur = time.Duration(n) * time.Minute
+				}
+			case enums.CmdSetBreak:
+				if n, err := strconv.Atoi(strings.Fields(cmd.Cmd)[1]); err == nil {
+					cfg.BreakDur = time.Duration(n) * time.Minute
+				}
+			case enums.CmdSetLongBreak:
+				if n, err := strconv.Atoi(strings.Fields(cmd.Cmd)[1]); err == nil {
+					cfg.LongBreakDur = time.Duration(n) * time.Minute
+				}
+			case enums.CmdSetRounds:
+				if n, err := strconv.Atoi(strings.Fields(cmd.Cmd)[1]); err == nil {
+					cfg.Rounds = n
+				}
 			}
 			cmd.Conn.Close() // close after handling (status will close after writing)
 		}
