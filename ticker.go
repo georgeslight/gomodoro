@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"time"
 
@@ -9,6 +10,12 @@ import (
 )
 
 func runDaemon(cfg Config) {
+	// if daemon already running, act as relay instead
+	if conn, err := net.Dial("unix", "/tmp/gomodoro.sock"); err == nil {
+		conn.Close()
+		runRelay()
+		return
+	}
 	ticker := time.NewTicker(time.Second)
 	cmdChan := make(chan IPCMessage)
 

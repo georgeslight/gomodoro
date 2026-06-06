@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"strings"
+	"time"
 )
 
 type IPCMessage struct {
@@ -40,4 +41,22 @@ func runClient(cmd string) {
 	// send command, \n required, server reads until newline
 	conn.Write([]byte(cmd + "\n"))
 	conn.Close()
+}
+
+// relay mode: poll daemon for status and forwards to stdout
+func runRelay() {
+	for {
+		conn, err := net.Dial("unix", "/tmp/gomodoro.sock")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "error: daemon not running")
+			time.Sleep(time.Second)
+			continue
+		}
+		conn.Write([]byte("status\n"))
+		reader := bufio.NewReader(conn)
+		message, _ := reader.ReadString('\n')
+		fmt.Print(message)
+		conn.Close()
+		time.Sleep(time.Second)
+	}
 }
