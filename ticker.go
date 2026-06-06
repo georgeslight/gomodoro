@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"net"
 	"os"
 	"time"
 
@@ -11,8 +10,8 @@ import (
 
 func runDaemon(cfg Config) {
 	// if daemon already running, act as relay instead
-	if conn, err := net.Dial("unix", "/tmp/gomodoro.sock"); err == nil {
-		conn.Close()
+	listener, isDaemon := tryBecomeDaemon()
+	if !isDaemon {
 		runRelay()
 		return
 	}
@@ -31,7 +30,7 @@ func runDaemon(cfg Config) {
 		state = initialState(cfg)
 	}
 
-	go ipcServer(cmdChan) // background goroutine. feeds socket command into main loop
+	go ipcServer(listener, cmdChan) // background goroutine. feeds socket command into main loop
 
 	for {
 		select {

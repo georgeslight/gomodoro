@@ -14,10 +14,7 @@ type IPCMessage struct {
 	Conn net.Conn
 }
 
-func ipcServer(cmdChan chan IPCMessage) {
-	os.Remove("/tmp/gomodoro.sock")                         // clean up leftover socket from last run
-	listener, _ := net.Listen("unix", "/tmp/gomodoro.sock") // create the socket and start listening on it
-
+func ipcServer(listener net.Listener, cmdChan chan IPCMessage) {
 	for {
 		// wait for someone to connect
 		conn, _ := listener.Accept() // blocks here until client connects
@@ -59,4 +56,24 @@ func runRelay() {
 		conn.Close()
 		time.Sleep(time.Second)
 	}
+}
+
+func tryBecomeDaemon() (net.Listener, bool) {
+	listener, err := net.Listen("unix", "/tmp/gomodoro.sock")
+	if err == nil {
+		return listener, true
+	}
+	// listen failed, check if live daemon exists
+	conn, err := net.Dial("unix", "/tmp/gomodoro.sock")
+	if err == nil {
+		conn.Close()
+		return nil, false // live daemon -> relay
+	}
+	// stale socket, clean up and retry
+	os.Remove("/tmp/gomodoro.sock")
+	listener, err = net.Listen("unix", "/tmp/gomodoro.sock")
+	if err != nil {
+		return nil, false
+	}
+	return listener, true
 }
