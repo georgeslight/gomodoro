@@ -21,8 +21,13 @@ func ipcServer(listener net.Listener, cmdChan chan IPCMessage) {
 		// read
 		reader := bufio.NewReader(conn)
 		message, _ := reader.ReadString('\n')
+		msg := strings.TrimSpace(message)
+		if msg == "" {
+			conn.Close()
+			continue
+		}
 		cmdChan <- IPCMessage{
-			Cmd:  strings.TrimSpace(message), // strip newline, send to loop
+			Cmd:  msg, // strip newline, send to loop
 			Conn: conn,
 		}
 	}
