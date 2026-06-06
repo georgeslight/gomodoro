@@ -1,0 +1,16 @@
+# Build output
+gomodoro
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+
+# Notes & local docs
+notes/
+CLAUDE.md
