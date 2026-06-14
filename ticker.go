@@ -50,6 +50,9 @@ func runDaemon(cfg Config) {
 			switch enums.Command(strings.Fields(cmd.Cmd)[0]) {
 			case enums.CmdToggle:
 				state.Pause = !state.Pause
+				if !state.Pause {
+					notify(NotStart)
+				}
 			case enums.CmdReset:
 				state = initialState(cfg)
 			case enums.CmdSkip:
@@ -61,6 +64,7 @@ func runDaemon(cfg Config) {
 				state = initialState(cfg)
 			case enums.CmdStart:
 				state.Pause = false
+				notify(NotStart)
 			case enums.CmdSetWork:
 				if n, err := strconv.Atoi(strings.Fields(cmd.Cmd)[1]); err == nil {
 					cfg.WorkDur = time.Duration(n) * time.Minute

@@ -6,6 +6,7 @@ import (
 	"codeberg.org/ligeros/gomodoro/enums"
 )
 
+// TODO - make a difference between ROUNDS and GOMODOROS -> 1 GOMODORO is when completed x ROUNDS
 type State struct {
 	Phase     enums.Phase
 	Remaining time.Duration // time left in current phase
@@ -32,17 +33,21 @@ func advancePhase(state *State, cfg Config) {
 	case enums.PhaseWork:
 		state.Completed++
 		if state.Round == cfg.Rounds {
+			notify(NotLongBreak)
 			state.Phase = enums.PhaseLongBreak
 			state.Remaining = cfg.LongBreakDur
 		} else {
+			notify(NotBreak)
 			state.Phase = enums.PhaseBreak
 			state.Remaining = cfg.BreakDur
 		}
 	case enums.PhaseBreak:
+		notify(NotWork)
 		state.Round++
 		state.Phase = enums.PhaseWork
 		state.Remaining = cfg.WorkDur
 	case enums.PhaseLongBreak:
+		notify(NotWork)
 		state.Round = 1
 		state.Phase = enums.PhaseWork
 		state.Remaining = cfg.WorkDur
